@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import {
+  FaArrowRight,
+  FaBolt,
+  FaClock,
+  FaStar,
+  FaUtensils,
+} from "react-icons/fa";
 import PizzaImage from "../assets/Pizza.jpg";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 const Home = () => {
@@ -18,110 +25,136 @@ const Home = () => {
         console.error("Failed to fetch restaurants:", error);
       }
     };
+
     fetchRestaurants();
   }, []);
 
   return (
-    <header className="relative bg-hero-black text-white overflow-hidden min-h-screen">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center py-12 lg:py-20">
-          {/* Left side */}
-          <div>
-            <span className="inline-block bg-yellow-500/10 text-yellow-400 px-3 py-1 rounded-full text-sm mb-4">
-              Easy way to order your food
-            </span>
-            <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-6">
-              Order Healthy And Fresh Food Any Time
-            </h1>
-            <p className="max-w-xl text-gray-200 mb-6">
-              Ethiopian food makes people think of big family dinners. So you
-              may want to position your restaurant as a place to bring the whole
-              family.
-            </p>
+    <main className="relative min-h-screen overflow-hidden bg-[#11110f] pt-20 text-white">
+      <div className="absolute left-[55%] top-[-12rem] h-[35rem] w-[35rem] rounded-full bg-amber-400/10 blur-3xl" />
+      <div className="absolute bottom-[-12rem] right-[-8rem] h-[30rem] w-[30rem] rounded-full bg-orange-600/10 blur-3xl" />
 
-            {/* CTA Buttons */}
-            <div className="flex flex-wrap gap-3 max-w-xl">
-              <button
-                onClick={() => navigate("/restaurant")}
-                className="bg-yellow-400 text-black px-6 py-3 rounded-md font-semibold hover:bg-yellow-300 transition-colors"
-              >
-                Order Now
-              </button>
-              <button
-                onClick={() => navigate("/restaurant")}
-                className="border border-yellow-300/30 text-white px-6 py-3 rounded-md font-semibold hover:bg-white/5 transition-colors"
-              >
-                Explore Menu
-              </button>
+      <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-6 lg:min-h-[680px] lg:grid-cols-[1.08fr_0.92fr] lg:px-8 lg:py-16">
+        <div className="relative z-10">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
+            <FaBolt className="text-[10px]" /> Fast · Fresh · Delicious
+          </div>
+
+          <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+            Good food,
+            <span className="block text-amber-400">delivered happy.</span>
+          </h1>
+
+          <p className="mt-7 max-w-xl text-base leading-7 text-stone-300 sm:text-lg">
+            Discover local favorites and traditional Ethiopian flavors, prepared
+            fresh and delivered straight to your door.
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => navigate("/restaurant")}
+              className="group inline-flex h-14 items-center justify-center gap-3 rounded-full bg-amber-400 px-7 font-bold text-stone-950 shadow-[0_12px_35px_rgba(251,191,36,0.22)] transition hover:-translate-y-0.5 hover:bg-amber-300"
+            >
+              Explore restaurants
+              <FaArrowRight className="transition group-hover:translate-x-1" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/restaurant")}
+              className="inline-flex h-14 items-center justify-center rounded-full border border-white/15 bg-white/5 px-7 font-bold text-white backdrop-blur transition hover:border-white/30 hover:bg-white/10"
+            >
+              View all menus
+            </button>
+          </div>
+
+          <div className="mt-10 grid max-w-xl grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.04] py-4 backdrop-blur">
+            <div className="px-3 text-center sm:px-5">
+              <div className="flex items-center justify-center gap-1 text-lg font-black text-amber-400">
+                <FaStar className="text-sm" /> 4.9
+              </div>
+              <p className="mt-1 text-xs text-stone-400">Top rating</p>
             </div>
-
-            <div className="mt-4 flex flex-wrap gap-3 text-sm text-gray-300">
-              <span className="bg-white/5 px-3 py-1 rounded-full">
-                ⚡ Fast Delivery
-              </span>
-              <span className="bg-white/5 px-3 py-1 rounded-full">
-                🍽️ Fresh Daily
-              </span>
-              <span className="bg-white/5 px-3 py-1 rounded-full">
-                ⭐ 4.9 Rated
-              </span>
+            <div className="px-3 text-center sm:px-5">
+              <div className="flex items-center justify-center gap-1 text-lg font-black text-white">
+                <FaClock className="text-sm text-amber-400" /> 25m
+              </div>
+              <p className="mt-1 text-xs text-stone-400">Avg. delivery</p>
             </div>
+            <div className="px-3 text-center sm:px-5">
+              <div className="flex items-center justify-center gap-1 text-lg font-black text-white">
+                <FaUtensils className="text-sm text-amber-400" />{" "}
+                {restaurants.length || "30"}+
+              </div>
+              <p className="mt-1 text-xs text-stone-400">Local spots</p>
+            </div>
+          </div>
 
-            {/* Popular Restaurants */}
-            <div className="mt-8">
-              <h3 className="text-white/90 font-semibold mb-3">
-                Popular Restaurant
-              </h3>
-              <div className="flex gap-3 items-center flex-wrap">
-                {restaurants.slice(0, 6).map((r) => (
-                  <div
-                    key={r._id}
-                    className="w-16 h-16 rounded-lg overflow-hidden"
+          {restaurants.length > 0 && (
+            <div className="mt-8 flex items-center gap-4">
+              <div className="flex -space-x-3">
+                {restaurants.slice(0, 4).map((restaurant) => (
+                  <button
+                    type="button"
+                    key={restaurant._id}
+                    onClick={() => navigate(`/menu/${restaurant._id}`)}
+                    className="h-12 w-12 overflow-hidden rounded-full border-2 border-[#11110f] bg-stone-800 shadow-lg transition hover:z-10 hover:-translate-y-1"
+                    title={restaurant.name}
                   >
-                    <img
-                      src={r.image}
-                      alt={r.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
+                    {restaurant.image && (
+                      <img
+                        src={restaurant.image}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </button>
                 ))}
+              </div>
+              <div>
+                <p className="text-sm font-bold">Popular near you</p>
+                <p className="text-xs text-stone-400">
+                  From neighborhood favorites
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="relative mx-auto w-full max-w-[520px] lg:justify-self-end">
+          <div className="absolute inset-8 rounded-full border border-amber-300/20" />
+          <div className="absolute inset-16 rounded-full border border-dashed border-amber-300/30" />
+
+          <div className="relative mx-auto h-[390px] w-[390px] max-w-[82vw] overflow-hidden rounded-full border-[10px] border-[#24241f] shadow-[0_30px_90px_rgba(0,0,0,0.55)] sm:h-[480px] sm:w-[480px]">
+            <img
+              src={PizzaImage}
+              alt="Fresh pizza"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+          </div>
+
+          <div className="absolute right-0 top-8 rounded-2xl border border-white/10 bg-[#1b1b18]/95 px-4 py-3 shadow-2xl backdrop-blur sm:right-[-1rem]">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-lg">
+                🔥
+              </span>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-400">
+                  Today’s special
+                </p>
+                <p className="mt-0.5 font-bold">Spicy Chicken</p>
               </div>
             </div>
           </div>
-          <div className="lg:flex justify-end relative">
-            <div className="absolute -top-4 right-6 z-10 bg-yellow-400 text-black px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
-              Best Seller
-            </div>
-            <div className="relative w-[320px] h-[320px] md:w-[380px] md:h-[380px] rounded-full overflow-hidden shadow-2xl border border-yellow-400/20">
-              <img
-                src={PizzaImage}
-                alt="pizza"
-                className="object-cover w-full h-full scale-110"
-              />
-            </div>
-            <div className="absolute bottom-4 left-0 bg-black/60 backdrop-blur-sm rounded-2xl px-4 py-3 shadow-xl">
-              <p className="text-xs text-yellow-300 uppercase tracking-[0.3em]">
-                Today’s Special
-              </p>
-              <p className="text-lg font-semibold">Spicy Chicken Pizza</p>
-            </div>
+
+          <div className="absolute bottom-7 left-0 rounded-2xl border border-white/10 bg-white px-4 py-3 text-stone-950 shadow-2xl sm:left-[-2rem]">
+            <p className="text-xs font-bold text-stone-500">Delivery time</p>
+            <p className="mt-1 text-xl font-black">25–35 min</p>
           </div>
         </div>
-      </div>
-
-      <style>
-        {`
-          .bg-hero-black {
-            background: radial-gradient(
-              ellipse at top right,
-              #0b0b0b 0%,
-              #111111 40%,
-              #0b0b0b 100%
-            );
-          }
-        `}
-      </style>
-    </header>
+      </section>
+    </main>
   );
 };
 
