@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  FaArrowLeft,
+  FaCheckCircle,
+  FaLock,
+  FaMapMarkerAlt,
+  FaPhoneAlt,
+  FaShieldAlt,
+  FaUser,
+  FaEnvelope,
+  FaCreditCard,
+  FaUtensils,
+} from "react-icons/fa";
 import ChapaPayment from "./ChapaPayment";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -44,16 +56,13 @@ const CheckoutPage = () => {
         if (!res.ok) throw new Error("Failed to fetch cart");
 
         const data = await res.json();
-        console.log("Fetched cart:", data);
         setCartItems(data.data?.items || data.items || []);
       } catch (err) {
         console.error("Error fetching cart:", err);
       }
     };
 
-    if (userId && token) {
-      fetchCart();
-    }
+    if (userId && token) fetchCart();
   }, []);
 
   const handleChange = (e) => {
@@ -68,33 +77,18 @@ const CheckoutPage = () => {
   );
 
   const validateForm = () => {
-    if (!customerInfo.name.trim()) {
-      alert("Please enter your name");
+    if (!customerInfo.name.trim()) return false;
+    if (!customerInfo.email.trim() || !customerInfo.email.includes("@"))
       return false;
-    }
-    if (!customerInfo.email.trim() || !customerInfo.email.includes("@")) {
-      alert("Please enter a valid email address");
-      return false;
-    }
-    if (!customerInfo.phone.trim()) {
-      alert("Please enter your phone number");
-      return false;
-    }
-    if (!customerInfo.address.trim()) {
-      alert("Please enter delivery address");
-      return false;
-    }
-    if (!cartItems.length) {
-      alert("Your cart is empty!");
-      return false;
-    }
+    if (!customerInfo.phone.trim()) return false;
+    if (!customerInfo.address.trim()) return false;
+    if (!cartItems.length) return false;
     return true;
   };
 
   const placeCashOrder = async () => {
     const token = localStorage.getItem("token");
     const userId = getUserIdFromToken(token);
-
     const restaurantId =
       cartItems[0]?.menuItem?.restaurant?._id ||
       cartItems[0]?.menuItem?.restaurant;
@@ -115,8 +109,6 @@ const CheckoutPage = () => {
       customerPhone: customerInfo.phone,
     };
 
-    console.log("✅ Sending order data:", orderData);
-
     try {
       const res = await fetch(`${API_URL}/orders`, {
         method: "POST",
@@ -128,16 +120,9 @@ const CheckoutPage = () => {
       });
 
       const data = await res.json();
-      if (!res.ok) {
-        console.error("❌ Order placement failed:", data);
-        throw new Error(data.message || "Failed to place order");
-      }
-
-      console.log("Order placed successfully:", data);
+      if (!res.ok) throw new Error(data.message || "Failed to place order");
 
       await clearCart();
-
-      alert("Order placed successfully!");
       navigate("/order-confirmation", { state: { order: data.data } });
     } catch (err) {
       console.error("Error placing order:", err);
@@ -148,7 +133,6 @@ const CheckoutPage = () => {
   const prepareChapaOrder = () => {
     const token = localStorage.getItem("token");
     const userId = getUserIdFromToken(token);
-
     const restaurantId = cartItems[0]?.menuItem?.restaurant?._id;
 
     const items = cartItems.map((item) => ({
@@ -156,10 +140,9 @@ const CheckoutPage = () => {
       quantity: item.quantity,
     }));
 
-    // FIXED: Form values are mapped explicitly to block back-end hardcoding fallbacks
     const orderData = {
-      userId: userId,
-      restaurantId: restaurantId,
+      userId,
+      restaurantId,
       items,
       totalPrice,
       deliveryAddress: customerInfo.address,
@@ -176,14 +159,10 @@ const CheckoutPage = () => {
     try {
       const token = localStorage.getItem("token");
       const userId = getUserIdFromToken(token);
-
       await fetch(`${API_URL}/cart/clear/${userId}`, {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
-
       setCartItems([]);
     } catch (err) {
       console.error("Error clearing cart:", err);
@@ -191,32 +170,29 @@ const CheckoutPage = () => {
   };
 
   const handlePlaceOrder = async () => {
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      alert(
+        "Please complete all delivery details and ensure your cart is not empty.",
+      );
+      return;
+    }
 
     setLoading(true);
-
     try {
       if (customerInfo.paymentMethod === "chapa") {
         prepareChapaOrder();
       } else {
         await placeCashOrder();
       }
-    } catch (error) {
-      console.error("Order error:", error);
     } finally {
       setLoading(false);
     }
   };
 
   const handleChapaSuccess = (paymentData) => {
-    console.log("Chapa payment successful:", paymentData);
-    alert("Payment successful! Your order has been placed.");
     clearCart();
     navigate("/order-confirmation", {
-      state: {
-        order: currentOrder,
-        payment: paymentData,
-      },
+      state: { order: currentOrder, payment: paymentData },
     });
   };
 
@@ -236,153 +212,240 @@ const CheckoutPage = () => {
     );
   }
 
+  const inputClass =
+    "h-12 w-full rounded-xl border border-stone-200 bg-stone-50 pl-11 pr-4 text-sm text-stone-950 outline-none transition placeholder:text-stone-400 focus:border-amber-400 focus:bg-white focus:ring-4 focus:ring-amber-100";
+
   return (
-    <div className="min-h-screen bg-gray-100 py-10 px-5">
-      <h2 className="text-3xl font-bold text-center m-10 ">Checkout</h2>
+    <main className="min-h-screen bg-[#f8f6f1] pb-16 pt-24">
+      <section className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <button
+          type="button"
+          onClick={() => navigate("/cart")}
+          className="mb-6 inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-stone-500 transition hover:bg-white hover:text-stone-950"
+        >
+          <FaArrowLeft /> Back to cart
+        </button>
 
-      <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Delivery Information */}
-        <div className="bg-white p-6 rounded-lg shadow-lg">
-          <h3 className="text-xl font-semibold mb-4">Delivery Information</h3>
-          <div className="flex flex-col gap-4">
-            <input
-              type="text"
-              name="name"
-              placeholder="Full Name *"
-              value={customerInfo.name}
-              onChange={handleChange}
-              className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-              required
-            />
-            <input
-              type="email"
-              name="email"
-              placeholder="Email Address *"
-              value={customerInfo.email}
-              onChange={handleChange}
-              className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-              required
-            />
-            <input
-              type="tel"
-              name="phone"
-              placeholder="Phone Number *"
-              value={customerInfo.phone}
-              onChange={handleChange}
-              className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-              required
-            />
-            <textarea
-              name="address"
-              placeholder="Delivery Address *"
-              value={customerInfo.address}
-              onChange={handleChange}
-              rows="3"
-              className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-              required
-            />
-
-            {/* Payment Method Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Payment Method *
-              </label>
-              <select
-                name="paymentMethod"
-                value={customerInfo.paymentMethod}
-                onChange={handleChange}
-                className="w-full border border-gray-300 rounded px-3 py-2 bg-gray-50 cursor-not-allowed focus:outline-none"
-                disabled
-              >
-                <option value="chapa">🏦 Chapa Online Payment</option>
-              </select>
-
-              <div className="mt-2 p-3 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-700">
-                  <strong>🧪 Real Chapa Integration (Test Mode)</strong>
-                </p>
-                <div className="mt-2 text-xs text-blue-600">
-                  <p>✅ Real Chapa payment flow</p>
-                  <p>✅ Test environment - No real money</p>
-                  <p>✅ Professional integration for your project</p>
-                </div>
-              </div>
-            </div>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-orange-600">
+              Secure checkout
+            </p>
+            <h1 className="mt-1 text-4xl font-black text-stone-950">
+              Checkout
+            </h1>
+          </div>
+          <div className="flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700">
+            <FaLock /> Secure payment
           </div>
         </div>
 
-        {/* Order Summary */}
-        <div className="bg-white p-6 rounded-lg shadow-lg">
-          <h3 className="text-xl font-semibold mb-4">Order Summary</h3>
+        <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="space-y-6">
+            <section className="rounded-[1.75rem] border border-stone-100 bg-white p-5 shadow-[0_12px_35px_rgba(41,37,36,0.06)] sm:p-7">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-sm font-black text-stone-950">
+                  1
+                </div>
+                <div>
+                  <h2 className="text-xl font-black text-stone-950">
+                    Delivery information
+                  </h2>
+                  <p className="text-sm text-stone-500">
+                    Where should we bring your order?
+                  </p>
+                </div>
+              </div>
 
-          {cartItems.length ? (
-            <div className="space-y-3">
-              {cartItems.map((item) => (
-                <div
-                  key={item._id}
-                  className="flex justify-between items-center py-2 border-b border-gray-200"
-                >
-                  <div className="flex-1">
-                    <p className="font-medium">
-                      {item.menuItem?.name || item.name}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      Qty: {item.quantity}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="sm:col-span-1">
+                  <span className="mb-2 block text-sm font-bold text-stone-800">
+                    Full name
+                  </span>
+                  <span className="relative block">
+                    <FaUser className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-stone-400" />
+                    <input
+                      type="text"
+                      name="name"
+                      value={customerInfo.name}
+                      onChange={handleChange}
+                      placeholder="John Doe"
+                      required
+                      className={inputClass}
+                    />
+                  </span>
+                </label>
+
+                <label className="sm:col-span-1">
+                  <span className="mb-2 block text-sm font-bold text-stone-800">
+                    Email address
+                  </span>
+                  <span className="relative block">
+                    <FaEnvelope className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-stone-400" />
+                    <input
+                      type="email"
+                      name="email"
+                      value={customerInfo.email}
+                      onChange={handleChange}
+                      placeholder="you@example.com"
+                      required
+                      className={inputClass}
+                    />
+                  </span>
+                </label>
+
+                <label className="sm:col-span-2">
+                  <span className="mb-2 block text-sm font-bold text-stone-800">
+                    Phone number
+                  </span>
+                  <span className="relative block">
+                    <FaPhoneAlt className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-stone-400" />
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={customerInfo.phone}
+                      onChange={handleChange}
+                      placeholder="+251 9XX XXX XXX"
+                      required
+                      className={inputClass}
+                    />
+                  </span>
+                </label>
+
+                <label className="sm:col-span-2">
+                  <span className="mb-2 block text-sm font-bold text-stone-800">
+                    Delivery address
+                  </span>
+                  <span className="relative block">
+                    <FaMapMarkerAlt className="absolute left-4 top-4 z-10 text-sm text-stone-400" />
+                    <textarea
+                      name="address"
+                      value={customerInfo.address}
+                      onChange={handleChange}
+                      placeholder="House number, street, area and nearby landmark"
+                      rows="3"
+                      required
+                      className="w-full resize-none rounded-xl border border-stone-200 bg-stone-50 py-3 pl-11 pr-4 text-sm text-stone-950 outline-none transition placeholder:text-stone-400 focus:border-amber-400 focus:bg-white focus:ring-4 focus:ring-amber-100"
+                    />
+                  </span>
+                </label>
+              </div>
+            </section>
+
+            <section className="rounded-[1.75rem] border border-stone-100 bg-white p-5 shadow-[0_12px_35px_rgba(41,37,36,0.06)] sm:p-7">
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-sm font-black text-stone-950">
+                  2
+                </div>
+                <div>
+                  <h2 className="text-xl font-black text-stone-950">
+                    Payment method
+                  </h2>
+                  <p className="text-sm text-stone-500">
+                    Choose how you want to pay
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between rounded-2xl border-2 border-amber-400 bg-amber-50 p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-lg text-emerald-600 shadow-sm">
+                    <FaCreditCard />
+                  </div>
+                  <div>
+                    <p className="font-black text-stone-950">Chapa payment</p>
+                    <p className="mt-0.5 text-xs text-stone-500">
+                      Secure online card payment
                     </p>
                   </div>
-                  <p className="font-semibold">
-                    ETB{" "}
-                    {(
-                      (item.menuItem?.price || item.price || 0) * item.quantity
-                    ).toFixed(2)}
-                  </p>
                 </div>
-              ))}
+                <FaCheckCircle className="text-xl text-amber-500" />
+              </div>
 
-              <div className="border-t pt-3">
-                <div className="flex justify-between font-bold text-lg">
-                  <p>Total:</p>
-                  <p>ETB {totalPrice.toFixed(2)}</p>
-                </div>
+              <div className="mt-4 flex items-start gap-3 rounded-xl bg-stone-50 px-4 py-3 text-xs leading-5 text-stone-500">
+                <FaShieldAlt className="mt-0.5 flex-none text-emerald-600" />
+                Your payment is processed securely through Chapa. Test mode is
+                active for this project.
+              </div>
+            </section>
+          </div>
 
-                <div className="mt-2 p-2 bg-yellow-50 rounded">
-                  <p className="text-xs text-yellow-700 text-center">
-                    🧪 Test Mode: No additional fees
-                  </p>
-                </div>
+          <aside className="rounded-[1.75rem] bg-stone-950 p-6 text-white shadow-[0_20px_55px_rgba(41,37,36,0.18)] lg:sticky lg:top-24">
+            <h2 className="text-xl font-black">Order summary</h2>
+
+            <div className="mt-5 max-h-72 space-y-3 overflow-y-auto border-b border-white/10 pb-5">
+              {cartItems.length ? (
+                cartItems.map((item) => {
+                  const menuItem = item.menuItem || item;
+                  return (
+                    <div key={item._id} className="flex items-center gap-3">
+                      <div className="h-12 w-12 flex-none overflow-hidden rounded-xl bg-white/10">
+                        {menuItem.image ? (
+                          <img
+                            src={menuItem.image}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-stone-500">
+                            <FaUtensils />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold">
+                          {menuItem.name || item.name}
+                        </p>
+                        <p className="mt-0.5 text-xs text-stone-400">
+                          Qty: {item.quantity}
+                        </p>
+                      </div>
+                      <p className="text-sm font-bold text-amber-400">
+                        ETB{" "}
+                        {(
+                          (menuItem.price || item.price || 0) * item.quantity
+                        ).toFixed(2)}
+                      </p>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="py-4 text-center text-sm text-stone-400">
+                  Your cart is empty.
+                </p>
+              )}
+            </div>
+
+            <div className="py-5">
+              <div className="flex items-end justify-between">
+                <span className="font-bold text-stone-300">Total</span>
+                <span className="text-3xl font-black text-amber-400">
+                  ETB {totalPrice.toFixed(2)}
+                </span>
               </div>
             </div>
-          ) : (
-            <p className="text-gray-500 text-center py-4">
-              Your cart is empty.
-            </p>
-          )}
 
-          <button
-            onClick={handlePlaceOrder}
-            disabled={loading || !cartItems.length}
-            className="mt-6 w-full bg-yellow-500 text-white py-3 rounded-lg hover:bg-yellow-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition flex items-center justify-center"
-          >
-            {loading ? (
-              <>
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                Processing...
-              </>
-            ) : (
-              "Continue to Chapa Payment"
-            )}
-          </button>
-
-          {/* Project Note */}
-          <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-            <p className="text-xs text-blue-700 text-center">
-              <strong>🎓 Student Project:</strong> Real Chapa integration with
-              test mode
-            </p>
-          </div>
+            <button
+              type="button"
+              onClick={handlePlaceOrder}
+              disabled={loading || !cartItems.length}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-400 text-sm font-black text-stone-950 transition hover:-translate-y-0.5 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+            >
+              {loading ? (
+                <>
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-stone-900/30 border-t-stone-900" />{" "}
+                  Processing
+                </>
+              ) : (
+                <>
+                  <FaLock /> Continue to payment
+                </>
+              )}
+            </button>
+          </aside>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 
