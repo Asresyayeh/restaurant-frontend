@@ -1,4 +1,16 @@
 import React, { useState } from "react";
+import {
+  FaArrowRight,
+  FaCheckCircle,
+  FaLock,
+  FaShieldAlt,
+  FaTimes,
+  FaUser,
+  FaPhoneAlt,
+  FaEnvelope,
+  FaBoxOpen,
+  FaExclamationCircle,
+} from "react-icons/fa";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -20,8 +32,6 @@ const ChapaPayment = ({ order, customerInfo, onSuccess, onCancel }) => {
 
     try {
       const token = localStorage.getItem("token");
-
-      // Generate unique transaction reference
       const tx_ref = `test-${order?.userId || "guest"}-${Date.now()}`;
 
       if (!customerEmail || !emailRegex.test(customerEmail)) {
@@ -32,8 +42,8 @@ const ChapaPayment = ({ order, customerInfo, onSuccess, onCancel }) => {
 
       const firstName = customerName.split(" ")[0] || "Test";
       const lastName = customerName.split(" ").slice(1).join(" ") || "User";
-
       const backendBaseUrl = API_URL.replace(/\/api$/, "");
+
       const requestData = {
         amount: totalAmount,
         currency: "ETB",
@@ -59,20 +69,16 @@ const ChapaPayment = ({ order, customerInfo, onSuccess, onCancel }) => {
         },
       };
 
-      const requestPayload = {
-        paymentData: requestData,
-        orderData: requestData.order_data,
-      };
-
-      console.log("🧪 [TEST] Initializing Chapa test payment:", requestPayload);
-
       const response = await fetch(`${API_URL}/payment/initialize`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: token ? `Bearer ${token}` : undefined,
         },
-        body: JSON.stringify(requestPayload),
+        body: JSON.stringify({
+          paymentData: requestData,
+          orderData: requestData.order_data,
+        }),
       });
 
       const data = await response.json().catch(() => ({}));
@@ -83,234 +89,210 @@ const ChapaPayment = ({ order, customerInfo, onSuccess, onCancel }) => {
         );
       }
 
-      if (data.success && data.data.checkout_url) {
-        // Redirect to Chapa TEST checkout page
+      if (data.success && data.data?.checkout_url) {
         window.location.href = data.data.checkout_url;
       } else {
         throw new Error("Failed to get test checkout URL");
       }
     } catch (err) {
-      console.error("❌ Chapa test payment error:", err);
+      console.error("Chapa test payment error:", err);
       setError(
-        err.message || "Test payment initialization failed. Please try again.",
+        err.message || "Payment initialization failed. Please try again.",
       );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleRetry = () => {
-    setError("");
-    initializeChapaPayment();
-  };
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-6 rounded-t-xl">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="bg-white p-2 rounded-lg">
-                <span className="text-2xl">🧪</span>
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-white">
-                  Chapa Test Payment
-                </h2>
-                <p className="text-blue-100 text-sm">
-                  Student Project - No Real Money
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={onCancel}
-              className="text-white hover:text-blue-200 transition"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+    <main className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/70 p-4 backdrop-blur-sm">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label="Chapa payment"
+        className="relative max-h-[94vh] w-full max-w-[720px] overflow-y-auto rounded-[2rem] border border-white/10 bg-[#f8f6f1] shadow-[0_30px_90px_rgba(0,0,0,0.35)]"
+      >
+        <header className="relative overflow-hidden rounded-t-[2rem] bg-stone-950 px-6 py-7 text-white sm:px-8">
+          <div className="absolute right-[-4rem] top-[-5rem] h-44 w-44 rounded-full bg-amber-400/15 blur-2xl" />
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={loading}
+            className="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/10 text-stone-300 transition hover:bg-white hover:text-stone-950 disabled:opacity-50"
+            aria-label="Close payment"
+          >
+            <FaTimes />
+          </button>
 
-        {/* Content */}
-        <div className="p-6">
+          <div className="relative flex items-center gap-4 pr-12">
+            <div className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-amber-400 text-2xl text-stone-950 shadow-[0_12px_30px_rgba(251,191,36,0.18)]">
+              <FaLock />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">
+                Secure checkout
+              </p>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">
+                Complete your payment
+              </h1>
+            </div>
+          </div>
+        </header>
+
+        <div className="p-5 sm:p-8">
           {error ? (
-            // Error State
-            <div className="text-center">
-              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl text-red-600">❌</span>
+            <div className="py-6 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-2xl text-red-500">
+                <FaExclamationCircle />
               </div>
-              <h3 className="text-lg font-semibold text-red-600 mb-2">
-                Test Failed
-              </h3>
-              <p className="text-gray-600 mb-6">{error}</p>
-              <div className="space-y-3">
+              <h2 className="mt-5 text-2xl font-black text-stone-950">
+                Payment could not start
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-stone-500">
+                {error}
+              </p>
+              <div className="mx-auto mt-6 flex max-w-sm flex-col gap-3 sm:flex-row">
                 <button
-                  onClick={handleRetry}
+                  type="button"
+                  onClick={initializeChapaPayment}
                   disabled={loading}
-                  className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition font-medium flex items-center justify-center"
+                  className="flex h-12 flex-1 items-center justify-center rounded-xl bg-stone-950 text-sm font-bold text-white transition hover:bg-orange-600 disabled:opacity-60"
                 >
                   {loading ? (
-                    <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                      Processing...
-                    </>
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                   ) : (
-                    "Try Again"
+                    "Try again"
                   )}
                 </button>
                 <button
+                  type="button"
                   onClick={onCancel}
-                  className="w-full bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 transition"
+                  className="h-12 flex-1 rounded-xl border border-stone-200 bg-white text-sm font-bold text-stone-700 transition hover:bg-stone-100"
                 >
-                  Cancel Test
+                  Go back
                 </button>
               </div>
             </div>
           ) : (
-            // Test Payment Details
-            <>
-              {/* Test Mode Banner */}
-              <div className="bg-yellow-100 border border-yellow-300 rounded-lg p-3 mb-4">
-                <div className="flex items-center">
-                  <span className="text-yellow-600 text-lg mr-2">🧪</span>
-                  <div>
-                    <p className="text-sm font-semibold text-yellow-800">
-                      TEST MODE
-                    </p>
-                    <p className="text-xs text-yellow-700">
-                      No real money will be processed. This is for demonstration
-                      only.
-                    </p>
+            <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_240px]">
+              <div className="space-y-5">
+                <section className="rounded-[1.5rem] border border-stone-100 bg-white p-5 shadow-[0_12px_35px_rgba(41,37,36,0.05)]">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-black text-stone-950">
+                      Customer details
+                    </h2>
+                    <FaCheckCircle className="text-emerald-500" />
                   </div>
+
+                  <div className="mt-4 space-y-3 text-sm">
+                    <div className="flex items-center gap-3 text-stone-600">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-400">
+                        <FaUser />
+                      </span>
+                      <span className="font-bold text-stone-900">
+                        {customerName || "Customer"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-stone-600">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-400">
+                        <FaEnvelope />
+                      </span>
+                      <span className="truncate">
+                        {customerEmail || "Email not provided"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-stone-600">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-400">
+                        <FaPhoneAlt />
+                      </span>
+                      <span>{customerPhone || "Phone not provided"}</span>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded-[1.5rem] border border-stone-100 bg-white p-5 shadow-[0_12px_35px_rgba(41,37,36,0.05)]">
+                  <div className="mb-4 flex items-center gap-2">
+                    <FaBoxOpen className="text-orange-600" />
+                    <h2 className="font-black text-stone-950">Order summary</h2>
+                  </div>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex justify-between text-stone-500">
+                      <span>Items in order</span>
+                      <span className="font-bold text-stone-900">
+                        {orderItems.length}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-stone-500">
+                      <span>Delivery address</span>
+                      <span className="max-w-[180px] truncate text-right font-bold text-stone-900">
+                        {customerAddress || "Not provided"}
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                <div className="flex items-start gap-3 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
+                  <FaShieldAlt className="mt-0.5 flex-none text-amber-600" />
+                  Test mode: no real money will be charged. This page
+                  demonstrates the secure Chapa payment flow.
                 </div>
               </div>
 
-              {/* Order Summary */}
-              <div className="bg-gray-50 rounded-lg p-4 mb-6">
-                <h4 className="font-semibold text-gray-800 mb-3">
-                  📦 Order Summary
-                </h4>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Customer:</span>
-                    <span className="font-medium">
-                      {customerName || "Customer"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Phone:</span>
-                    <span className="font-medium">{customerPhone || "-"}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Items:</span>
-                    <span className="font-medium">
-                      {orderItems.length} items
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Payment Breakdown - No fees in test mode */}
-              <div className="bg-green-50 rounded-lg p-4 mb-6">
-                <h4 className="font-semibold text-green-800 mb-3">
-                  💰 Test Payment
-                </h4>
-                <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span>Order Total:</span>
-                    <span className="font-medium">
-                      ETB {order.totalPrice?.toFixed(2)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-sm text-green-700">
-                    <span>Test Mode:</span>
-                    <span>No service fees</span>
-                  </div>
-                  <div className="flex justify-between border-t border-green-200 pt-2">
-                    <span className="font-semibold">Total to Pay:</span>
-                    <span className="font-bold text-green-600">
-                      ETB {totalAmount.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Test Instructions */}
-              <div className="bg-blue-50 rounded-lg p-4 mb-6">
-                <h4 className="font-semibold text-blue-800 mb-2">
-                  📝 Test Instructions
-                </h4>
-                <div className="space-y-2 text-sm text-blue-700">
-                  <p>✅ You'll be redirected to Chapa's test environment</p>
-                  <p>
-                    ✅ Use test card: <strong>Any card number</strong>
+              <aside className="rounded-[1.5rem] bg-stone-950 p-5 text-white md:flex md:flex-col md:justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-stone-400">
+                    Amount due
                   </p>
-                  <p>
-                    ✅ Expiry: <strong>Any future date</strong>
+                  <p className="mt-2 text-4xl font-black text-amber-400">
+                    ETB {totalAmount.toFixed(2)}
                   </p>
-                  <p>
-                    ✅ CVV: <strong>Any 3 digits</strong>
-                  </p>
-                  <p>✅ No real payment will be made</p>
-                </div>
-              </div>
 
-              {/* Action Buttons */}
-              <div className="space-y-3">
+                  <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-sm">
+                    <div className="flex justify-between text-stone-400">
+                      <span>Order total</span>
+                      <span className="font-bold text-white">
+                        ETB {totalAmount.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-stone-400">
+                      <span>Payment mode</span>
+                      <span className="font-bold text-emerald-400">Test</span>
+                    </div>
+                  </div>
+                </div>
+
                 <button
+                  type="button"
                   onClick={initializeChapaPayment}
                   disabled={loading}
-                  className="w-full bg-blue-600 text-white py-4 px-4 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition font-bold text-lg flex items-center justify-center"
+                  className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-400 text-sm font-black text-stone-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {loading ? (
                     <>
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white mr-3"></div>
-                      Starting Test...
+                      <span className="h-5 w-5 animate-spin rounded-full border-2 border-stone-900/30 border-t-stone-900" />{" "}
+                      Opening payment
                     </>
                   ) : (
                     <>
-                      <span className="mr-2">🧪</span>
-                      Start Chapa Test
+                      Pay securely <FaArrowRight />
                     </>
                   )}
                 </button>
 
                 <button
+                  type="button"
                   onClick={onCancel}
                   disabled={loading}
-                  className="w-full bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 disabled:opacity-50 transition"
+                  className="mt-3 h-10 w-full text-xs font-bold text-stone-400 transition hover:text-white disabled:opacity-50"
                 >
-                  Cancel Test
+                  Cancel payment
                 </button>
-              </div>
-
-              {/* Student Project Footer */}
-              <div className="mt-4 text-center">
-                <p className="text-xs text-gray-500">
-                  🎓 Student Project - Real Chapa Integration (Test Mode)
-                </p>
-                <div className="flex items-center justify-center mt-2 space-x-4 text-xs text-gray-400">
-                  <span>🔒 Secure Test</span>
-                  <span>🇪🇹 Ethiopian Payment</span>
-                </div>
-              </div>
-            </>
+              </aside>
+            </div>
           )}
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 
