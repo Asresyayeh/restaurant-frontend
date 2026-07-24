@@ -1,154 +1,171 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import {
+  FaArrowRight,
+  FaBolt,
+  FaHeart,
+  FaShieldAlt,
+  FaUtensils,
+} from "react-icons/fa";
+import EthiopianImage from "../assets/Ethiopian.jpg";
 
 const AboutSection = () => {
+  const values = [
+    {
+      icon: FaBolt,
+      title: "Our mission",
+      text: "Deliver fresh, flavorful meals quickly while making every order feel simple and joyful.",
+      accent: "bg-amber-400",
+    },
+    {
+      icon: FaShieldAlt,
+      title: "Our vision",
+      text: "Create a future where great food is easy to discover, order, and enjoy anywhere.",
+      accent: "bg-emerald-500",
+    },
+    {
+      icon: FaHeart,
+      title: "Our values",
+      text: "Quality, care, and community-first service guide every bite we deliver.",
+      accent: "bg-orange-500",
+    },
+  ];
+
+  const impact = [
+    { value: "5+", label: "Partner restaurants", detail: "Growing each week" },
+    { value: "1.5K+", label: "Curated dishes", detail: "Fresh every day" },
+    { value: "10K+", label: "Happy customers", detail: "98% satisfaction" },
+    { value: "25m", label: "Avg. delivery", detail: "Fast and reliable" },
+  ];
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-white to-yellow-50 py-20 px-5 sm:px-6 lg:px-8">
-      <div className="absolute left-10 top-10 h-24 w-24 rounded-full bg-orange-100/70 blur-2xl"></div>
-      <div className="absolute bottom-10 right-10 h-32 w-32 rounded-full bg-yellow-100/70 blur-2xl"></div>
+    <main className="relative min-h-screen overflow-hidden bg-[#f8f6f1] pb-16 pt-20">
+      <div className="absolute -left-32 top-40 h-80 w-80 rounded-full bg-orange-300/10 blur-3xl" />
+      <div className="absolute -right-32 bottom-20 h-80 w-80 rounded-full bg-amber-300/10 blur-3xl" />
 
-      <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="mb-16 text-center">
-          <span className="inline-flex items-center rounded-full bg-orange-100 px-4 py-1 text-sm font-semibold tracking-wide text-orange-700">
-            OUR STORY
-          </span>
-          <h2 className="mt-4 text-4xl font-bold text-gray-900 sm:text-5xl">
-            Bringing Flavor to Your Doorstep
-          </h2>
-          <div className="mx-auto mt-5 h-1.5 w-24 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500"></div>
-          <p className="mx-auto mt-6 max-w-4xl text-base leading-7 text-gray-600 sm:text-lg">
-            We connect food lovers with the best local restaurants, making every
-            meal feel special. From comfort food to chef favorites, our mission
-            is to deliver not just dishes, but unforgettable moments.
-          </p>
-        </div>
+      <section className="relative mx-auto max-w-[1480px] px-5 pt-8 sm:px-8 lg:px-10">
+        <div className="relative min-h-[520px] overflow-hidden rounded-[2.25rem] bg-stone-950 shadow-[0_24px_70px_rgba(41,37,36,0.16)]">
+          {EthiopianImage && (
+            <img
+              src={EthiopianImage}
+              alt="Foodosta Ethiopian cuisine"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
-        <div className="mb-20 grid gap-8 md:grid-cols-3">
-          <div className="group rounded-3xl border border-gray-100 bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 transition-transform duration-300 group-hover:scale-110">
-              <svg
-                className="h-6 w-6 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M13 10V3L4 14h7v7l9-11h-7z"
-                />
-              </svg>
+          <div className="relative flex min-h-[520px] items-end px-6 py-10 sm:px-10 sm:py-14 lg:px-14">
+            <div className="max-w-3xl text-white">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] backdrop-blur">
+                <FaUtensils className="text-amber-400" /> About Foodosta
+              </div>
+              <h1 className="text-5xl font-black leading-[0.95] sm:text-6xl lg:text-7xl">
+                Bringing flavor
+                <br />
+                <span className="text-amber-400">to your doorstep.</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-7 text-stone-200 sm:text-lg">
+                We connect food lovers with the best local restaurants, turning
+                every order into a fresh and memorable moment.
+              </p>
             </div>
-            <h3 className="mb-3 text-2xl font-semibold text-gray-900">
-              Our Mission
-            </h3>
-            <p className="leading-7 text-gray-600">
-              Delivering fresh, flavorful meals quickly while making every order
-              a joyful experience.
-            </p>
           </div>
 
-          <div className="group rounded-3xl border border-gray-100 bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-green-600 transition-transform duration-300 group-hover:scale-110">
-              <svg
-                className="h-6 w-6 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-3 text-2xl font-semibold text-gray-900">
-              Our Vision
-            </h3>
-            <p className="leading-7 text-gray-600">
-              Creating a future where great food is easy to discover, order, and
-              enjoy anywhere.
+          <div className="absolute right-5 top-5 rounded-2xl border border-white/15 bg-black/25 px-4 py-3 text-right backdrop-blur sm:right-8 sm:top-8">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-400">
+              Our promise
             </p>
-          </div>
-
-          <div className="group rounded-3xl border border-gray-100 bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-yellow-500 to-amber-600 transition-transform duration-300 group-hover:scale-110">
-              <svg
-                className="h-6 w-6 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-3 text-2xl font-semibold text-gray-900">
-              Our Values
-            </h3>
-            <p className="leading-7 text-gray-600">
-              Quality, care, and community-first service in every bite we
-              deliver.
+            <p className="mt-1 text-xl font-black text-white">
+              Fresh · Fast · Local
             </p>
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-red-500 to-yellow-500 p-10 text-white shadow-xl sm:p-12">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,255,255,0.18),_transparent_18%)]"></div>
-          <div className="relative z-10">
-            <h3 className="text-center text-3xl font-bold">
-              Making an Impact, One Meal at a Time
-            </h3>
-            <div className="mt-10 grid gap-6 text-center sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/15 text-3xl font-bold">
-                  5+
-                </div>
-                <p className="mt-3 font-semibold">Premium Restaurants</p>
-                <p className="mt-1 text-sm text-orange-50">Growing each week</p>
-              </div>
-              <div>
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/15 text-3xl font-bold">
-                  1.5K+
-                </div>
-                <p className="mt-3 font-semibold">Curated Dishes</p>
-                <p className="mt-1 text-sm text-orange-50">Fresh daily</p>
-              </div>
-              <div>
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/15 text-3xl font-bold">
-                  10K+
-                </div>
-                <p className="mt-3 font-semibold">Happy Customers</p>
-                <p className="mt-1 text-sm text-orange-50">98% satisfaction</p>
-              </div>
-              <div>
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/15 text-3xl font-bold">
-                  15m
-                </div>
-                <p className="mt-3 font-semibold">Avg. Delivery</p>
-                <p className="mt-1 text-sm text-orange-50">Fast & reliable</p>
-              </div>
+        <section className="py-14">
+          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-black uppercase tracking-[0.18em] text-orange-600">
+                What drives us
+              </p>
+              <h2 className="mt-2 text-3xl font-black text-stone-950 sm:text-4xl">
+                Purpose in every order
+              </h2>
             </div>
+            <p className="max-w-md text-sm leading-6 text-stone-500 sm:text-right">
+              From comfort food to chef favorites, we make local dining simple,
+              dependable, and joyful.
+            </p>
           </div>
-        </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {values.map((value) => {
+              const Icon = value.icon;
+              return (
+                <article
+                  key={value.title}
+                  className="group rounded-[1.75rem] border border-stone-100 bg-white p-7 shadow-[0_16px_45px_rgba(41,37,36,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(41,37,36,0.12)]"
+                >
+                  <div
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl text-xl text-stone-950 ${value.accent}`}
+                  >
+                    <Icon />
+                  </div>
+                  <h3 className="mt-6 text-2xl font-black capitalize text-stone-950">
+                    {value.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-stone-600">
+                    {value.text}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="rounded-[2.25rem] bg-stone-950 px-6 py-10 text-white sm:px-10 sm:py-12">
+          <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-black uppercase tracking-[0.18em] text-amber-400">
+                Our impact
+              </p>
+              <h2 className="mt-2 text-3xl font-black sm:text-4xl">
+                One meal at a time
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-stone-400 sm:text-right">
+              Growing through local partnerships and every memorable delivery we
+              complete.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {impact.map((item) => (
+              <article
+                key={item.label}
+                className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition duration-300 hover:-translate-y-1 hover:bg-white/10"
+              >
+                <p className="text-4xl font-black text-amber-400">
+                  {item.value}
+                </p>
+                <h3 className="mt-5 text-lg font-black">{item.label}</h3>
+                <p className="mt-2 text-sm text-stone-400">{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <div className="mt-12 text-center">
           <Link
             to="/story"
-            className="inline-flex items-center rounded-full bg-orange-500 px-8 py-4 font-semibold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-orange-600"
+            className="group inline-flex h-14 items-center gap-3 rounded-full bg-amber-400 px-7 text-sm font-black text-stone-950 shadow-[0_12px_35px_rgba(251,191,36,0.20)] transition hover:-translate-y-0.5 hover:bg-amber-300"
           >
-            Discover Our Story →
+            Discover our story
+            <FaArrowRight className="transition group-hover:translate-x-1" />
           </Link>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
   );
 };
 
