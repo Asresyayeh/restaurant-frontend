@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { FaBars, FaTimes } from "react-icons/fa";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  FaBars,
+  FaChevronDown,
+  FaSignOutAlt,
+  FaTimes,
+  FaUserCircle,
+  FaUtensils,
+  FaReceipt,
+  FaShoppingCart,
+} from "react-icons/fa";
 import { jwtDecode } from "jwt-decode";
 
 const Navbar = () => {
@@ -9,6 +18,7 @@ const Navbar = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const checkAuthStatus = () => {
     const token = localStorage.getItem("token");
@@ -30,10 +40,14 @@ const Navbar = () => {
 
   useEffect(() => {
     checkAuthStatus();
-
     window.addEventListener("storage", checkAuthStatus);
     return () => window.removeEventListener("storage", checkAuthStatus);
   }, []);
+
+  useEffect(() => {
+    setOpen(false);
+    setShowProfileMenu(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     localStorage.clear();
@@ -43,150 +57,201 @@ const Navbar = () => {
     navigate("/login");
   };
 
+  const navItems = [
+    { label: "Home", to: "/" },
+    { label: "Restaurants", to: "/restaurant" },
+    { label: "About", to: "/about" },
+  ];
+
+  const isActive = (path) =>
+    path === "/"
+      ? location.pathname === "/" || location.pathname === "/home"
+      : location.pathname.startsWith(path);
+
   return (
-    <nav className="fixed top-0 left-0 w-full bg-black bg-opacity-90 z-50 flex items-center justify-between py-4 px-6">
-      {/* Logo */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center font-bold text-black">
-          F
-        </div>
-        <span className="text-xl text-white font-semibold">Foodosta</span>
-      </div>
-
-      <div className="hidden md:flex items-center gap-6 text-sm">
-        <Link to="/" className="text-white hover:underline">
-          Home
+    <nav className="fixed left-0 top-0 z-[80] w-full border-b border-white/10 bg-[#11110f]/95 text-white shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+      <div className="mx-auto flex h-20 w-full max-w-[1480px] items-center justify-between px-5 sm:px-8 lg:px-10">
+        <Link to="/" className="group flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-stone-950 shadow-[0_8px_25px_rgba(251,191,36,0.18)] transition group-hover:rotate-6">
+            <FaUtensils />
+          </span>
+          <span className="text-xl font-black tracking-tight sm:text-2xl">
+            Foodosta
+          </span>
         </Link>
 
-        {isAdmin && (
-          <Link to="/admin-management" className="text-white hover:underline">
-            Admin
-          </Link>
-        )}
-
-        <Link to="/about" className="text-white hover:underline">
-          About
-        </Link>
-        <Link to="/cart" className="text-white hover:underline">
-          Cart
-        </Link>
-        {/* <Link to="/checkout" className="text-white hover:underline">
-          Checkout
-        </Link> */}
-
-        {isLoggedIn ? (
-          <div className="relative">
-            <button
-              onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="bg-yellow-400 text-black px-4 py-2 rounded-full font-medium"
+        <div className="hidden items-center gap-1 md:flex">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`rounded-full px-4 py-2 text-sm font-bold transition ${
+                isActive(item.to)
+                  ? "bg-amber-400 text-stone-950"
+                  : "text-stone-300 hover:bg-white/8 hover:text-white"
+              }`}
             >
-              Profile
-            </button>
-
-            {showProfileMenu && (
-              <div className="absolute right-0 mt-2 w-40 bg-white border rounded-lg shadow-lg">
-                <Link
-                  to="/profile"
-                  className="block w-full text-left px-4 py-2 text-black hover:bg-gray-100"
-                  onClick={() => setShowProfileMenu(false)}
-                >
-                  Profile
-                </Link>
-                <Link to="/report" onClick={() => setShowProfileMenu(false)}>
-                  Report
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="block w-full text-left px-4 py-2 text-red-500 hover:bg-gray-100"
-                >
-                  Logout
-                </button>
-              </div>
-            )}
-          </div>
-        ) : (
-          <Link
-            to="/login"
-            className="bg-yellow-400 text-black px-4 py-2 rounded-full font-medium"
-          >
-            Login
-          </Link>
-        )}
-      </div>
-
-      {/* Mobile Hamburger */}
-      <div className="md:hidden flex items-center">
-        <button onClick={() => setOpen(!open)}>
-          {open ? (
-            <FaTimes size={24} color="yellow" />
-          ) : (
-            <FaBars size={24} color="yellow" />
-          )}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      {open && (
-        <div className="md:hidden bg-black bg-opacity-90 px-4 pt-2 pb-4 space-y-2 absolute top-16 left-0 w-full">
-          <Link
-            to="/"
-            onClick={() => setOpen(false)}
-            className="block text-white hover:underline"
-          >
-            Home
-          </Link>
+              {item.label}
+            </Link>
+          ))}
 
           {isAdmin && (
             <Link
               to="/admin-management"
-              onClick={() => setOpen(false)}
-              className="block text-white hover:underline"
+              className={`rounded-full px-4 py-2 text-sm font-bold transition ${
+                isActive("/admin")
+                  ? "bg-amber-400 text-stone-950"
+                  : "text-stone-300 hover:bg-white/8 hover:text-white"
+              }`}
             >
               Admin
             </Link>
           )}
 
           <Link
-            to="/about"
-            onClick={() => setOpen(false)}
-            className="block text-white hover:underline"
-          >
-            About
-          </Link>
-          <Link
             to="/cart"
-            onClick={() => setOpen(false)}
-            className="block text-white hover:underline"
+            className={`ml-2 flex h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition ${
+              isActive("/cart")
+                ? "bg-amber-400 text-stone-950"
+                : "border border-white/10 bg-white/5 text-stone-200 hover:bg-white/10"
+            }`}
           >
-            Cart
-          </Link>
-          <Link
-            to="/checkout"
-            onClick={() => setOpen(false)}
-            className="block text-white hover:underline"
-          >
-            Checkout
+            <FaShoppingCart /> Cart
           </Link>
 
           {isLoggedIn ? (
-            <button
-              onClick={() => {
-                setOpen(false);
-                handleLogout();
-              }}
-              className="w-full bg-yellow-400 text-black px-4 py-2 rounded-full font-medium mt-2"
-            >
-              Logout
-            </button>
+            <div className="relative ml-2">
+              <button
+                type="button"
+                onClick={() => setShowProfileMenu((visible) => !visible)}
+                className="flex h-11 items-center gap-2 rounded-full bg-amber-400 px-4 text-sm font-black text-stone-950 transition hover:bg-amber-300"
+              >
+                <FaUserCircle className="text-lg" />
+                Profile
+                <FaChevronDown
+                  className={`text-[10px] transition ${
+                    showProfileMenu ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {showProfileMenu && (
+                <div className="absolute right-0 top-[calc(100%+12px)] w-56 overflow-hidden rounded-2xl border border-stone-100 bg-white p-2 shadow-[0_18px_55px_rgba(0,0,0,0.22)]">
+                  <Link
+                    to="/profile"
+                    onClick={() => setShowProfileMenu(false)}
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-stone-700 transition hover:bg-stone-100"
+                  >
+                    <FaUserCircle className="text-orange-500" /> Profile
+                  </Link>
+                  <Link
+                    to="/report"
+                    onClick={() => setShowProfileMenu(false)}
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-stone-700 transition hover:bg-stone-100"
+                  >
+                    <FaReceipt className="text-orange-500" /> My reports
+                  </Link>
+                  <div className="my-1 border-t border-stone-100" />
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50"
+                  >
+                    <FaSignOutAlt /> Logout
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link
               to="/login"
-              onClick={() => setOpen(false)}
-              className="block w-full bg-yellow-400 text-black px-4 py-2 rounded-full font-medium mt-2 text-center"
+              className="ml-2 flex h-11 items-center rounded-full bg-amber-400 px-5 text-sm font-black text-stone-950 transition hover:-translate-y-0.5 hover:bg-amber-300"
             >
               Login
             </Link>
           )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen((visible) => !visible)}
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-amber-400 transition hover:bg-white/10 md:hidden"
+          aria-label={open ? "Close menu" : "Open menu"}
+        >
+          {open ? <FaTimes size={18} /> : <FaBars size={18} />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="border-t border-white/10 bg-[#11110f] px-5 pb-5 pt-3 md:hidden">
+          <div className="mx-auto max-w-[1480px] space-y-1">
+            {navItems.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setOpen(false)}
+                className={`flex h-12 items-center rounded-xl px-4 text-sm font-bold ${
+                  isActive(item.to)
+                    ? "bg-amber-400 text-stone-950"
+                    : "text-stone-300 hover:bg-white/5"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+
+            {isAdmin && (
+              <Link
+                to="/admin-management"
+                onClick={() => setOpen(false)}
+                className="flex h-12 items-center rounded-xl px-4 text-sm font-bold text-stone-300 hover:bg-white/5"
+              >
+                Admin dashboard
+              </Link>
+            )}
+
+            <Link
+              to="/cart"
+              onClick={() => setOpen(false)}
+              className="flex h-12 items-center gap-2 rounded-xl px-4 text-sm font-bold text-stone-300 hover:bg-white/5"
+            >
+              <FaShoppingCart /> Cart
+            </Link>
+
+            {isLoggedIn ? (
+              <>
+                <Link
+                  to="/profile"
+                  onClick={() => setOpen(false)}
+                  className="flex h-12 items-center gap-2 rounded-xl px-4 text-sm font-bold text-stone-300 hover:bg-white/5"
+                >
+                  <FaUserCircle /> Profile
+                </Link>
+                <Link
+                  to="/report"
+                  onClick={() => setOpen(false)}
+                  className="flex h-12 items-center gap-2 rounded-xl px-4 text-sm font-bold text-stone-300 hover:bg-white/5"
+                >
+                  <FaReceipt /> My reports
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-500 text-sm font-black text-white"
+                >
+                  <FaSignOutAlt /> Logout
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setOpen(false)}
+                className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-amber-400 text-sm font-black text-stone-950"
+              >
+                Login
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </nav>
