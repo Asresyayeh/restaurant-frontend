@@ -30,7 +30,7 @@ const Home = () => {
   }, []);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#11110f] pt-20 text-white">
+    <main className="relative h-[calc(100dvh-80px)] min-h-[560px] overflow-hidden bg-[#11110f] text-white">
       <div className="absolute left-[55%] top-[-12rem] h-[35rem] w-[35rem] rounded-full bg-amber-400/10 blur-3xl" />
       <div className="absolute bottom-[-12rem] right-[-8rem] h-[30rem] w-[30rem] rounded-full bg-orange-600/10 blur-3xl" />
 

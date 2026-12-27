@@ -75,10 +75,7 @@ const ChapaPayment = ({ order, customerInfo, onSuccess, onCancel }) => {
           "Content-Type": "application/json",
           Authorization: token ? `Bearer ${token}` : undefined,
         },
-        body: JSON.stringify({
-          paymentData: requestData,
-          orderData: requestData.order_data,
-        }),
+        body: JSON.stringify(requestData),
       });
 
       const data = await response.json().catch(() => ({}));
